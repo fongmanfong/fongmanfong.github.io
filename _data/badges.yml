@@ -1,3 +1,14 @@
+- id: ai
+  name: AI & LLMs
+  skills:
+    - Anthropic API
+    - OpenAI API
+    - Claude Agents
+    - OpenCode
+    - Pi
+    - "Personal Agents (Muse, Claude Duet)"
+    - "Evals (Braintrust)"
+    - Software Factory
 - id: languages
   name: LANGUAGES
   skills: [Python, SQL, R, JavaScript, HTML]
@@ -16,9 +27,6 @@
 - id: experimentation
   name: EXPERIMENTATION
   skills: [Statsig, A/B Testing, Causal Inference, Geo Experiments]
-- id: ai
-  name: AI & LLMs
-  skills: [Anthropic API, OpenAI API, Claude Agents]
 - id: leadership
   name: LEADERSHIP
   skills: [CHAMPION BADGE obtained!]
