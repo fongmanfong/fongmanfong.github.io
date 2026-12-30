@@ -165,6 +165,4 @@ if (quests.length) {
     quests.forEach(d => d.setAttribute('name', 'quest'));
     setTimeout(() => { printing = false; });
   });
-  $('#print').hidden = false;
-  $('#print').addEventListener('click', () => print());
 }
