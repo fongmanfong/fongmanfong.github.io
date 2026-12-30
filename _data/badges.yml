@@ -18,7 +18,10 @@
   skills: [A/B Testing, Causal Inference, Geo Experiments, Bayesian Analysis, Advanced Regression]
 - id: ai
   name: AI & LLMs
-  skills: [Anthropic API, OpenAI API, Claude Agents]
+  skills:
+    - Designing & Deploying Agents in Production
+    - Harness & Context Engineering
+    - AI Evals (Braintrust)
 - id: leadership
   name: LEADERSHIP
   skills: [CHAMPION BADGE obtained!]
