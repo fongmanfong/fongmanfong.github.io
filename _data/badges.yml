@@ -12,7 +12,7 @@
   skills: [PySpark, Airflow, Docker, dbt, MLflow, AWS, GCP, Redshift, Snowflake]
 - id: analytics
   name: ANALYTICS & BI
-  skills: [Mixpanel, Segment, Statsig, Mode, Tableau, Superset, Streamlit]
+  skills: [Mixpanel, Amplitude, Segment, Statsig, Mode, Tableau, Superset, Streamlit]
 - id: experimentation
   name: STATISTICS & EXPERIMENTATION
   skills: [A/B Testing, Causal Inference, Geo Experiments, Bayesian Analysis, Advanced Regression]
