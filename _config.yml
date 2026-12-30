@@ -1,11 +1,11 @@
 title: Jason Fong
-description: Data Science Lead
-url: ""
+description: Jason Fong is a Director of Data Science at Wealthsimple in Toronto, working across data science, AI / ML, and data engineering. Previously Shopify, TELUS, and Accenture.
+url: "https://fongmanfong.github.io"
 baseurl: ""
 
 author:
   name: Jason Fong
-  image: /assets/self_photo.jpg
+  image: /assets/images/portrait.webp
   email: fongjason23@gmail.com
   github: fongmanfong
   linkedin: fongjason23
@@ -17,3 +17,4 @@ exclude:
   - Gemfile.lock
   - CONTRIBUTING.md
   - LICENSE
+  - archive

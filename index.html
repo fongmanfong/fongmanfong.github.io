@@ -2,242 +2,222 @@
 layout: default
 title: Jason Fong
 ---
+{% assign now = site.data.timeline.last %}
+<a class="skip" href="#about">Skip to content</a>
+
+<header class="hud">
+  <a class="hud-name" href="#top">JASON FONG</a>
+  <nav class="hud-nav" aria-label="Sections">
+    <a href="#about" style="--c:var(--red)">ABOUT</a>
+    <a href="#lore" style="--c:var(--yellow)">LORE</a>
+    <a href="#journey" style="--c:var(--blue)">JOURNEY</a>
+    <a href="#badges" style="--c:var(--green)">BADGES</a>
+  </nav>
+  <button class="hud-sound" id="sound" type="button" aria-pressed="false" hidden>SOUND <span>OFF</span></button>
+  <div class="hud-xp" aria-hidden="true"><i></i></div>
+</header>
 
 <!-- ==================== HERO ==================== -->
-<div class="hero">
-  <div class="arcade-floor"></div>
+<div class="hero" id="top" role="region" aria-label="Arcade cabinet">
+  <div class="floor" aria-hidden="true"></div>
 
-  <div class="arcade-cabinet">
-    <!-- Screen housing -->
+  <div class="cabinet" id="cabinet">
+    <div class="cab-flank cab-flank--l" aria-hidden="true"></div>
+    <div class="cab-flank cab-flank--r" aria-hidden="true"></div>
+
     <div class="cab-bezel">
-      <div class="cab-screen">
-        <div class="cab-scanlines"></div>
-        <div class="cab-screen-content">
-          <p class="hero-eyebrow">CAREER EDITION · GBC VERSION</p>
-          <h1 class="hero-title">JASON<br>FONG</h1>
-          <p class="hero-subtitle">DATA MAGICIAN</p>
-          <p class="hero-tagline">Data Science x AI / ML x Data Engineering</p>
-          <p class="hero-press blink">▼ PRESS START ▼</p>
+      <div class="cab-screen" id="screen" data-mode="title">
+        <div class="cab-text">
+          <p class="t-dim">CAREER EDITION · GBC VERSION</p>
+          <h1 class="t-title">JASON<br>FONG</h1>
+          <p>DATA MAGICIAN</p>
+          <p class="t-dim">Data Science x AI / ML x Data Engineering</p>
         </div>
-        <div class="cab-screen-corner cab-screen-corner--tl"></div>
-        <div class="cab-screen-corner cab-screen-corner--tr"></div>
-        <div class="cab-screen-corner cab-screen-corner--bl"></div>
-        <div class="cab-screen-corner cab-screen-corner--br"></div>
       </div>
     </div>
 
-    <!-- Control deck -->
+    <div class="cab-stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
     <div class="cab-deck">
-      <a href="#about" class="cab-coin-panel" aria-label="Insert coin to start">
-        <div class="cab-coin-slot"></div>
-        <div class="cab-coin-label">INSERT COIN</div>
+      <i class="screw" aria-hidden="true"></i><i class="screw" aria-hidden="true"></i><i class="screw" aria-hidden="true"></i><i class="screw" aria-hidden="true"></i>
+
+      <a href="#about" class="coin" id="coin">
+        <span class="coin-slot" aria-hidden="true"><i></i></span>
+        <span class="coin-label">INSERT COIN</span>
       </a>
 
       <div class="cab-controls">
-        <div class="joystick">
-          <div class="joystick-base"></div>
-          <div class="joystick-stick"></div>
-          <div class="joystick-ball"></div>
+        <div class="stick" id="stick" aria-hidden="true">
+          <div class="stick-base"></div>
+          <div class="stick-arm"><div class="stick-shaft"></div><div class="stick-ball"></div></div>
         </div>
-
-        <div class="cab-buttons">
-          <a href="#about" class="arc-btn arc-btn--red">
-            <span class="arc-btn-top"></span>
-            <span class="arc-btn-label">ABOUT</span>
-          </a>
-          <a href="#lore" class="arc-btn arc-btn--yellow">
-            <span class="arc-btn-top"></span>
-            <span class="arc-btn-label">LORE</span>
-          </a>
-          <a href="#journey" class="arc-btn arc-btn--blue">
-            <span class="arc-btn-top"></span>
-            <span class="arc-btn-label">JOURNEY</span>
-          </a>
-          <a href="#badges" class="arc-btn arc-btn--green">
-            <span class="arc-btn-top"></span>
-            <span class="arc-btn-label">BADGES</span>
-          </a>
-        </div>
+        <nav class="arc-btns" aria-label="Arcade buttons">
+          <a href="#about" class="arc arc--red"><span class="arc-top"></span><span class="arc-label">ABOUT</span></a>
+          <a href="#lore" class="arc arc--yellow"><span class="arc-top"></span><span class="arc-label">LORE</span></a>
+          <a href="#journey" class="arc arc--blue"><span class="arc-top"></span><span class="arc-label">JOURNEY</span></a>
+          <a href="#badges" class="arc arc--green"><span class="arc-top"></span><span class="arc-label">BADGES</span></a>
+        </nav>
       </div>
     </div>
   </div>
+  <p class="sr" id="game-status" role="status"></p>
 </div>
 
+<main>
 <!-- ==================== ABOUT ==================== -->
-<section id="about" class="about-section">
-  <div class="section-label">✦ TRAINER CARD</div>
+<section id="about">
+  <h2 class="stamp">TRAINER CARD</h2>
 
-  <div class="trainer-card pixel-box">
-    <div class="trainer-card-header">TRAINER CARD</div>
+  <div class="about-grid">
+    <article class="panel card" id="card">
+      <div class="panel-bar"><span>TRAINER CARD</span><span>ID NO. 001337</span></div>
+      <div class="card-main">
+        <button class="portrait" id="portrait" type="button" aria-pressed="false" aria-label="Swap pixel portrait for photo">
+          <img src="{{ '/assets/images/portrait-pixel.png' | relative_url }}" width="80" height="80" alt="Pixel art portrait of Jason Fong">
+          <img src="{{ '/assets/images/portrait.webp' | relative_url }}" width="480" height="480" alt="" loading="lazy">
+        </button>
+        <dl class="card-info">
+          <div><dt>NAME</dt><dd>JASON FONG</dd></div>
+          <div><dt>CLASS</dt><dd>DATA MAGICIAN</dd></div>
+          <div><dt>RANK</dt><dd>{{ now.title | split: ' - ' | first | upcase }}</dd></div>
+          <div><dt>TEAM</dt><dd>{{ now.company | upcase }}</dd></div>
+          <div><dt>CITY</dt><dd>TORONTO</dd></div>
+        </dl>
+      </div>
+      <ul class="card-badges" aria-hidden="true">
+        {% for b in site.data.badges %}<li><img src="{{ '/assets/images/badges/' | relative_url }}{{ b.id }}.png" width="32" height="32" alt=""></li>{% endfor %}
+      </ul>
+      <div class="foil" aria-hidden="true"></div>
+    </article>
 
-    <div class="trainer-card-main">
-      <div class="trainer-photo">
-        <img src="{{ '/assets/self_photo.jpg' | relative_url }}" alt="Jason Fong">
-      </div>
-      <div class="trainer-info">
-        <div class="trainer-field"><span class="label">NAME:</span>&nbsp; JASON FONG</div>
-        <div class="trainer-field"><span class="label">CLASS:</span>&nbsp; DATA MAGICIAN</div>
-        <div class="trainer-field"><span class="label">ID NO.:</span>&nbsp; 001337</div>
-        <div class="trainer-field"><span class="label">CITY:</span>&nbsp; TORONTO</div>
-        <div class="trainer-field"><span class="label">TEAM:</span>&nbsp; WEALTHSIMPLE</div>
-      </div>
+    <div class="crt-panel">
+      <h3>HIGH SCORES</h3>
+      <ol class="scores">
+        {% for s in site.data.scores %}
+        <li>
+          <b>{{ s.score }}</b>
+          <span>{{ s.label }}</span>
+          <small>{{ s.where }}</small>
+        </li>
+        {% endfor %}
+      </ol>
     </div>
   </div>
 </section>
 
-<div class="separator" aria-hidden="true"><span class="separator-mark">◆ ◆ ◆</span></div>
+<div class="separator" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- ==================== LORE ==================== -->
-<section id="lore" class="lore-section">
-  <div class="section-label">✦ LORE</div>
+<section id="lore">
+  <h2 class="stamp">LORE</h2>
 
-  <div class="dialog-box lore-box">
-    <div class="lore-eyebrow">[ ORIGIN LORE · CHARACTER SHEET ]</div>
-    <div class="lore-title">The Architect of Truth</div>
-    <div class="lore-subtitle">Builder · Systems Thinker · Seeker of Signal in the Noise</div>
+  <div class="panel lore">
+    <header class="lore-head">
+      <p class="lore-eyebrow">ORIGIN LORE · CHARACTER SHEET</p>
+      <h3>The Architect of Truth</h3>
+      <p class="lore-sub">Builder · Systems Thinker · Seeker of Signal in the Noise</p>
+    </header>
 
-    <hr class="lore-rule">
+    <div class="lore-chapters">
+      <div class="chapter">
+        <h4>ORIGIN</h4>
+        <p>Before the pipelines, before the dashboards, there was a question.</p>
+        <blockquote>&ldquo;What is real? And how would you even know?&rdquo;</blockquote>
+        <p>Most people hear that question and move on. This one never did. The universe felt like a puzzle constantly emitting signals, and truth felt like the reward waiting for anyone patient enough to read them carefully.</p>
+      </div>
+      <div class="chapter">
+        <h4>THE PATH</h4>
+        <p>Philosophy sharpened the mind. But philosophy without data is just poetry. Data without philosophy is just noise.</p>
+        <p>Data became the bridge. Not spreadsheets — a belief system. The conviction that humanity’s most honest mirror is the trail it leaves behind in numbers. And data engineering? That’s not a job title. That’s building the mirror itself, so you can actually look.</p>
+      </div>
+      <div class="chapter">
+        <h4>THE ARENA</h4>
+        <p>Ten years. Two of Canada’s most consequential tech companies, Shopify and Wealthsimple. Where millions of merchants and investors put real stakes on the line, every day.</p>
+        <p>This character didn’t just work there. They helped those companies see themselves clearly, and grow because of it. Clarity, at scale, is a superpower most companies never find.</p>
+      </div>
+    </div>
 
-    <div class="lore-section-label">ORIGIN</div>
-    <p>Before the pipelines, before the dashboards, there was a question.<br>&ldquo;What is real? And how would you even know?&rdquo;<br>Most people hear that question and move on. This one never did. The universe felt like a puzzle constantly emitting signals, and truth felt like the reward waiting for anyone patient enough to read them carefully.</p>
-
-    <hr class="lore-rule">
-
-    <div class="lore-section-label">THE PATH</div>
-    <p>Philosophy sharpened the mind. But philosophy without data is just poetry. Data without philosophy is just noise.<br>Data became the bridge. Not spreadsheets — a belief system. The conviction that humanity’s most honest mirror is the trail it leaves behind in numbers. And data engineering? That’s not a job title. That’s building the mirror itself, so you can actually look.</p>
-
-    <hr class="lore-rule">
-
-    <div class="lore-section-label">THE ARENA</div>
-    <p>Ten years. Two of Canada’s most consequential tech companies, Shopify and Wealthsimple. Where millions of merchants and investors put real stakes on the line, every day. This character didn’t just work there. They helped those companies see themselves clearly, and grow because of it. Clarity, at scale, is a superpower most companies never find.</p>
-
-    <hr class="lore-rule">
-
-    <div class="lore-section-label">ABILITIES</div>
-    <ul class="lore-abilities">
-      <li><span class="lore-ability-name">Probabilistic Sight</span> — Reads uncertainty as information, not noise. Bets on distributions, not outcomes.</li>
-      <li><span class="lore-ability-name">System Architect</span> — Sees how the parts connect before the first brick is laid. Builds for scale from day one.</li>
-      <li><span class="lore-ability-name">Truth Seeker</span> — Allergic to comfortable fictions. Follows the signal wherever it leads.</li>
-      <li><span class="lore-ability-name">Growth Catalyst</span> — Makes companies legible to themselves. That clarity becomes compound growth.</li>
+    <h4 class="abilities-title">ABILITIES</h4>
+    <ul class="abilities">
+      <li><img src="{{ '/assets/images/abilities/sight.png' | relative_url }}" width="24" height="24" alt=""><div><b>Probabilistic Sight</b><p>Reads uncertainty as information, not noise. Bets on distributions, not outcomes.</p></div></li>
+      <li><img src="{{ '/assets/images/abilities/system.png' | relative_url }}" width="24" height="24" alt=""><div><b>System Architect</b><p>Sees how the parts connect before the first brick is laid. Builds for scale from day one.</p></div></li>
+      <li><img src="{{ '/assets/images/abilities/truth.png' | relative_url }}" width="24" height="24" alt=""><div><b>Truth Seeker</b><p>Allergic to comfortable fictions. Follows the signal wherever it leads.</p></div></li>
+      <li><img src="{{ '/assets/images/abilities/growth.png' | relative_url }}" width="24" height="24" alt=""><div><b>Growth Catalyst</b><p>Makes companies legible to themselves. That clarity becomes compound growth.</p></div></li>
     </ul>
-
-    <div class="lore-blink"><span class="blink">▼</span></div>
   </div>
 </section>
 
-<div class="separator" aria-hidden="true"><span class="separator-mark">◆ ◆ ◆</span></div>
+<div class="separator" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- ==================== JOURNEY ==================== -->
-<section id="journey" class="journey-section">
-  <div class="section-label">✦ QUEST LOG</div>
+<section id="journey">
+  <h2 class="stamp">QUEST LOG</h2>
+  <p class="intro">Career quests, most recent first. Pick a town on the map or open any entry.</p>
 
-  <p class="journey-intro">Career quests — tap any entry to read more.</p>
+  <div class="world" id="world" aria-hidden="true" hidden>
+    <div class="world-scroll"><div class="world-map"><canvas id="map" width="480" height="192"></canvas></div></div>
+    <div class="world-name" id="world-name"></div>
+  </div>
 
-  <div class="quest-log pixel-box">
+  <div class="panel quests" id="quests">
     {% for job in site.data.timeline reversed %}
-    <div class="quest-entry{% if job.current %} active{% endif %}">
-      <button class="quest-header">
-        <span class="quest-id">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-<span class="quest-name">{{ job.company }}</span>
-        <span class="quest-years">{{ job.from }}–{{ job.to }}</span>
-        <span class="quest-badge">{% if job.current %}★ ACTIVE{% else %}DONE{% endif %}</span>
-        <span class="quest-chevron">▶</span>
-      </button>
-      <div class="quest-body" hidden>
-        <div class="quest-role">{{ job.title }}</div>
-        {% if job.bullets %}
-        <ul class="quest-bullets">
-          {% for bullet in job.bullets %}
-          <li>{{ bullet }}</li>
+    <details name="quest" data-stop="{{ forloop.rindex0 }}" data-city="{{ job.city }}"{% if forloop.first %} open{% endif %}>
+      <summary>
+        <span class="q-id">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+        <span class="q-main"><b>{{ job.company }}</b><span>{{ job.title }}</span></span>
+        <span class="q-years">{{ job.from }}–{{ job.to }}</span>
+        <span class="q-state{% if job.current %} is-active{% endif %}">{% if job.current %}ACTIVE{% else %}DONE{% endif %}</span>
+        <i class="q-chev" aria-hidden="true"></i>
+      </summary>
+      <div class="q-body">
+        <ul class="q-bullets">
+          {% for bullet in job.bullets %}<li>{{ bullet }}</li>
           {% endfor %}
         </ul>
-        {% elsif job.description %}
-        <div class="quest-desc">{{ job.description }}</div>
-        {% endif %}
-        {% if job.rewards %}
-        <div class="quest-rewards">
-          <span class="quest-rewards-label">REWARDS:</span>
-          {% for reward in job.rewards %}
-          <span class="quest-reward-tag">{{ reward }}</span>
-          {% endfor %}
+        <div class="q-rewards">
+          <span>REWARDS</span>
+          <ul>{% for reward in job.rewards %}<li>{{ reward }}</li>{% endfor %}</ul>
         </div>
-        {% endif %}
       </div>
-    </div>
+    </details>
     {% endfor %}
   </div>
 </section>
 
-<div class="separator" aria-hidden="true"><span class="separator-mark">◆ ◆ ◆</span></div>
+<div class="separator" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- ==================== BADGES ==================== -->
-<section id="badges" class="badges-section">
-  <div class="section-label">✦ BADGES</div>
+<section id="badges">
+  <h2 class="stamp">BADGES</h2>
+  <p class="intro">{{ site.data.badges | size }} badges earned on the road to the Elite Four.</p>
 
-  <p class="badges-intro">
-    8 badges earned on the road to the Elite Four.
-  </p>
-
-  <div class="badges-grid">
-
-    <div class="badge badge-fire">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">LANGUAGES</div>
-      <div class="badge-tooltip">Python · SQL · R · JS · HTML</div>
-    </div>
-
-    <div class="badge badge-ground">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">ML & MODELING</div>
-      <div class="badge-tooltip">Sci-Kit Learn · XGBoost · LightGBM · PyTorch · Tensorflow · Keras · PyMC · SparkML</div>
-    </div>
-
-    <div class="badge badge-grass">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">DATA ANALYSIS</div>
-      <div class="badge-tooltip">Pandas · Numpy · Jupyter</div>
-    </div>
-
-    <div class="badge badge-water">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">DATA ENGINEERING</div>
-      <div class="badge-tooltip">PySpark · Airflow · Docker · dbt · MLFlow · AWS · GCP · Redshift · Snowflake</div>
-    </div>
-
-    <div class="badge badge-elec">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">ANALYTICS & BI</div>
-      <div class="badge-tooltip">Mixpanel · Segment · StatSig · Mode · Tableau · Superset · Streamlit</div>
-    </div>
-
-    <div class="badge badge-rock">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">EXPERIMENTATION</div>
-      <div class="badge-tooltip">StatSig · A/B Testing · Causal Inference · Geo Experiments</div>
-    </div>
-
-    <div class="badge badge-dark">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">AI & LLMs</div>
-      <div class="badge-tooltip">Anthropic API · OpenAI API · Claude Agents</div>
-    </div>
-
-    <div class="badge badge-champ">
-      <div class="badge-shape"><div class="badge-gem"></div></div>
-      <div class="badge-label">LEADERSHIP</div>
-      <div class="badge-tooltip">CHAMPION BADGE obtained!</div>
-    </div>
-
-  </div>
+  <ul class="case">
+    {% for b in site.data.badges %}
+    <li class="slot slot--{{ b.id }}">
+      <div class="slot-gem"><img src="{{ '/assets/images/badges/' | relative_url }}{{ b.id }}.png" width="32" height="32" alt=""></div>
+      <h3>{{ b.name | escape }}</h3>
+      <ul>{% for s in b.skills %}<li>{{ s }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
+</main>
 
 <!-- ==================== FOOTER ==================== -->
-<footer class="footer">
-  <div class="footer-save">✦ &nbsp; GAME SAVED. &nbsp; ✦</div>
-  <div class="footer-links">
-    <a href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">[GITHUB]</a>
-    <a href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener">[LINKEDIN]</a>
-    <a href="mailto:{{ site.author.email }}">[EMAIL]</a>
-  </div>
-  <div class="footer-copy">© JASON FONG 2025</div>
+<footer class="footer" id="contact">
+  <p class="footer-save">GAME SAVED.</p>
+  <h2>CONTINUE?</h2>
+  <nav class="footer-links" aria-label="Contact">
+    <a class="btn btn--main" href="mailto:{{ site.author.email }}">EMAIL</a>
+    <a class="btn" href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener">LINKEDIN</a>
+    <a class="btn" href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">GITHUB</a>
+    <button class="btn" type="button" id="print" hidden>PRINT RESUME</button>
+  </nav>
+  <p class="footer-copy">© JASON FONG {{ site.time | date: '%Y' }}</p>
 </footer>
+
+<div class="print-head" aria-hidden="true">
+  <strong>Jason Fong</strong>
+  <span>{{ now.title | replace: ' - ', ', ' }}, {{ now.company }}</span>
+  <span>Toronto · {{ site.author.email }} · linkedin.com/in/{{ site.author.linkedin }} · github.com/{{ site.author.github }}</span>
+</div>

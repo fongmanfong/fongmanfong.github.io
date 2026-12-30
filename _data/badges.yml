@@ -1,0 +1,24 @@
+- id: languages
+  name: LANGUAGES
+  skills: [Python, SQL, R, JavaScript, HTML]
+- id: modeling
+  name: ML & MODELING
+  skills: [scikit-learn, XGBoost, LightGBM, PyTorch, TensorFlow, Keras, PyMC, SparkML]
+- id: analysis
+  name: DATA ANALYSIS
+  skills: [pandas, NumPy, Jupyter]
+- id: engineering
+  name: DATA ENGINEERING
+  skills: [PySpark, Airflow, Docker, dbt, MLflow, AWS, GCP, Redshift, Snowflake]
+- id: analytics
+  name: ANALYTICS & BI
+  skills: [Mixpanel, Segment, Statsig, Mode, Tableau, Superset, Streamlit]
+- id: experimentation
+  name: EXPERIMENTATION
+  skills: [Statsig, A/B Testing, Causal Inference, Geo Experiments]
+- id: ai
+  name: AI & LLMs
+  skills: [Anthropic API, OpenAI API, Claude Agents]
+- id: leadership
+  name: LEADERSHIP
+  skills: [CHAMPION BADGE obtained!]

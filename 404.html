@@ -1,15 +1,22 @@
 ---
 layout: default
-title: 404 — Jason Fong
+title: 404 | Jason Fong
 permalink: /404.html
 ---
 
-<div class="hero" style="min-height: 60vh;">
-  <p class="hero-eyebrow">ERROR CODE</p>
-  <h1 class="hero-title">404</h1>
-  <p class="hero-subtitle">WILD PAGE NOT FOUND</p>
-  <p class="hero-tagline">That page fled into tall grass.<br>Try heading back to the start.</p>
-  <div style="margin-top: 40px;">
-    <a href="{{ '/' | relative_url }}" style="color: var(--path); font-family: var(--font); font-size: 9px; border: 2px solid var(--path); padding: 10px 16px; text-decoration: none;">[← RETURN HOME]</a>
+<main class="hero">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="cabinet cabinet--monitor">
+    <div class="cab-bezel">
+      <div class="cab-screen" id="screen" data-mode="404">
+        <div class="cab-text">
+          <p class="t-dim">ERROR CODE</p>
+          <h1 class="t-title">404</h1>
+          <p>WILD PAGE NOT FOUND</p>
+          <p class="t-dim">That page fled into tall grass.</p>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
+  <a class="btn" href="{{ '/' | relative_url }}">RETURN HOME</a>
+</main>

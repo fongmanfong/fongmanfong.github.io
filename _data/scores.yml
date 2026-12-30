@@ -1,0 +1,16 @@
+# Every figure here is taken from _data/timeline.yml. Keep the two in sync.
+- score: "$20M+"
+  label: Revenue opportunity identified through order flow simulation and routing optimization
+  where: WEALTHSIMPLE
+- score: "$5M+"
+  label: Incremental revenue from securities lending optimization
+  where: WEALTHSIMPLE
+- score: "140%+"
+  label: Sales lift from Next Best Action systems across inbound channels
+  where: TELUS
+- score: "10×"
+  label: Growth in annual experiments, from 10 to 100+, after the Statsig rollout
+  where: WEALTHSIMPLE
+- score: "12"
+  label: People in the Data Science organization built and led
+  where: SHOPIFY
