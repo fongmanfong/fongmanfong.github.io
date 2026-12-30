@@ -7,10 +7,15 @@ const FONT = new URL('../fonts/press-start-2p.woff2', import.meta.url).href;
 
 export function crt(host, worker, { calm, scores, onStick, say }) {
   let canvas, send, scene = host.dataset.mode, best = 0;
+  let state = 'loading', queued = false; // a coin dropped while loading still counts
   try { best = +localStorage.getItem(BEST) || 0; } catch {}
   const options = { mode: scene, scores, best, calm };
   const on = {
-    ready: () => document.documentElement.classList.add('has-crt'),
+    ready: () => {
+      state = 'ready';
+      document.documentElement.classList.add('has-crt');
+      if (queued) send('start');
+    },
     sfx,
     say,
     stick: onStick,
@@ -38,7 +43,7 @@ export function crt(host, worker, { calm, scores, onStick, say }) {
     const { engine } = await import('./crt-engine.js');
     canvas = document.createElement('canvas');
     const e = engine(canvas, { ...options, emit: (type, v) => on[type](v) });
-    if (!e) return; // no WebGL at all: the HTML title underneath stays visible
+    if (!e) { state = 'failed'; return; } // no WebGL at all: the HTML title underneath stays visible
     send = (type, ...args) => e[type](...args);
     observe();
     await document.fonts.load('8px "Press Start 2P"');
@@ -64,9 +69,9 @@ export function crt(host, worker, { calm, scores, onStick, say }) {
   addEventListener('blur', () => send?.('release'));
 
   return {
-    start: () => send?.('start'),
+    start: () => { if (state === 'ready') send('start'); else queued = true; },
     setAxis: v => send?.('axis', v),
     playing: () => scene === 'play',
-    available: () => document.documentElement.classList.contains('has-crt'),
+    available: () => state !== 'failed',
   };
 }
