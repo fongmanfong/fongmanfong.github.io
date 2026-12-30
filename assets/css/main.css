@@ -542,6 +542,8 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
   .btn { padding-inline: 18px; }
 }
 
+@media (max-width: 350px) { .case { grid-template-columns: 1fr; } }
+
 /* === PRINT: a plain, one-column resume === */
 @media print {
   @page { margin: 14mm; }

@@ -14,8 +14,8 @@
   name: ANALYTICS & BI
   skills: [Mixpanel, Segment, Statsig, Mode, Tableau, Superset, Streamlit]
 - id: experimentation
-  name: EXPERIMENTATION
-  skills: [Statsig, A/B Testing, Causal Inference, Geo Experiments]
+  name: STATISTICS & EXPERIMENTATION
+  skills: [A/B Testing, Causal Inference, Geo Experiments, Bayesian Analysis, Advanced Regression]
 - id: ai
   name: AI & LLMs
   skills: [Anthropic API, OpenAI API, Claude Agents]
