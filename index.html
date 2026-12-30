@@ -7,6 +7,7 @@ title: Jason Fong
 
 <header class="hud">
   <a class="hud-name" href="#top">JASON FONG</a>
+  <span class="hud-role">{{ now.title | split: ' - ' | first }}, {{ now.company }}</span>
   <nav class="hud-nav" aria-label="Sections">
     <a href="#about" style="--c:var(--red)">ABOUT</a>
     <a href="#lore" style="--c:var(--yellow)">LORE</a>
@@ -20,6 +21,8 @@ title: Jason Fong
 <!-- ==================== HERO ==================== -->
 <div class="hero" id="top" role="region" aria-label="Arcade cabinet">
   <div class="floor" aria-hidden="true"></div>
+
+  <p class="hero-role">{{ now.title | split: ' - ' | first }}, {{ now.company }}</p>
 
   <div class="cabinet" id="cabinet">
     <div class="cab-flank cab-flank--l" aria-hidden="true"></div>

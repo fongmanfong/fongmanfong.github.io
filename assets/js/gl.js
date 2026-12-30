@@ -1,8 +1,6 @@
-// Tiny WebGL2 helper: one full-screen triangle, one fragment shader.
-export const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-export function quad(canvas, frag) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
+// Tiny WebGL2 helper: one full-screen triangle, one fragment shader. Runs in the page or in a worker.
+export function quad(canvas, frag, alpha = false) {
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha, powerPreference: 'low-power' });
   if (!gl) return null;
   const program = gl.createProgram();
   for (const [type, src] of [
@@ -32,20 +30,20 @@ export function quad(canvas, frag) {
   };
 }
 
-// Calls fn(seconds, dt) at a capped rate, only while `el` is on screen and the tab is visible.
-export function loop(el, fps, fn) {
-  let visible = false, id = 0, last = 0;
+// Calls fn(seconds, dt) at the rate fps() asks for, while switched on.
+export function ticker(fps, fn) {
+  let on = false, id = 0, last = 0;
   const tick = ms => {
     id = requestAnimationFrame(tick);
-    if (ms - last < 1000 / fps - 2) return;
-    const dt = Math.min((ms - last) / 1000, 0.1);
+    if (ms - last < 1000 / fps() - 2) return;
+    const dt = Math.min((ms - last) / 1000, 0.05);
     last = ms;
     fn(ms / 1000, dt);
   };
-  const sync = () => {
+  return next => {
+    if (next === on) return;
+    on = next;
     cancelAnimationFrame(id);
-    if (visible && !document.hidden) id = requestAnimationFrame(tick);
+    if (on) id = requestAnimationFrame(tick);
   };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(el);
-  document.addEventListener('visibilitychange', sync);
 }

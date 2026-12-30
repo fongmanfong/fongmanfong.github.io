@@ -28,6 +28,8 @@
   <link rel="preload" href="{{ '/assets/fonts/vt323.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 
+  {% assign modules = 'crt,sound' | split: ',' %}{% for m in modules %}<link rel="modulepreload" href="{{ '/assets/js/' | relative_url }}{{ m }}.js">
+  {% endfor %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -43,7 +45,7 @@
   </script>
 </head>
 <body>
-  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="sky" aria-hidden="true"></div>
   {{ content }}
   <script type="module" src="{{ '/assets/js/main.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </body>

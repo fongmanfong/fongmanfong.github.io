@@ -61,7 +61,6 @@ html {
   scrollbar-color: var(--phosphor-dim) var(--bg);
   -webkit-text-size-adjust: 100%;
 }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
   font: 22px/1.3 var(--read);
@@ -75,11 +74,26 @@ ul, ol { list-style: none; }
 a { color: inherit; }
 img, canvas { display: block; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-img[width="80"], img[width="32"], img[width="24"], #map, #sky { image-rendering: pixelated; }
+img[width="80"], img[width="32"], img[width="24"], #map, #sky canvas { image-rendering: pixelated; }
 ::selection { background: var(--phosphor); color: var(--screen); }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
 
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* Galaxy layers are 140% tall and slide by at different speeds. Compositor only: no script, no repaint. */
+#sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+#sky canvas { position: absolute; top: 0; left: 0; width: 100%; height: 140%; will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  #sky canvas { animation: fade-in .4s; }
+  #sky canvas + canvas { animation: twinkle 5s steps(8) infinite alternate; }
+  #sky canvas + canvas + canvas { animation-delay: -5s; }
+  @supports (animation-timeline: scroll()) {
+    #sky canvas { animation: drift linear both; animation-timeline: scroll(root); --by: -8%; }
+    #sky canvas + canvas { animation: drift linear both, twinkle 5s steps(8) infinite alternate; animation-timeline: scroll(root), auto; --by: -17%; }
+    #sky canvas + canvas + canvas { animation-delay: 0s, -5s; --by: -28%; }
+  }
+  @keyframes drift { to { transform: translateY(var(--by)); } }
+  @keyframes twinkle { from { opacity: 1; } to { opacity: .35; } }
+  @keyframes fade-in { from { opacity: 0; } }
+}
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip {
@@ -101,7 +115,9 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
   box-shadow: 0 3px 0 rgba(44, 26, 15, .9);
 }
 .hud a { text-decoration: none; }
-.hud-name { color: var(--phosphor); text-shadow: 0 0 8px rgba(159, 232, 112, .5); }
+.hud-role { font: 20px/1 var(--read); color: var(--mist); margin-left: -8px; white-space: nowrap; }
+.hero-role { display: none; }
+.hud-name { white-space: nowrap; color: var(--phosphor); text-shadow: 0 0 8px rgba(159, 232, 112, .5); }
 .hud-nav { display: flex; margin-left: auto; height: 100%; }
 .hud-nav a {
   position: relative; display: flex; align-items: center; gap: 9px; padding: 0 14px; height: 100%;
@@ -135,11 +151,11 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 /* neon floor: receding tiles, fading into the horizon */
 .floor { position: absolute; inset: auto 0 0; height: 24%; overflow: hidden; perspective: 260px; perspective-origin: 50% 0; }
 .floor::before {
-  content: ''; position: absolute; left: -100%; right: -100%; top: 0; height: 640px;
+  content: ''; position: absolute; left: -100%; right: -100%; top: 0; height: 700px;
   background:
     linear-gradient(90deg, rgba(150, 100, 235, .75) 2px, transparent 2px) 50% 0 / 60px 60px,
     linear-gradient(rgba(90, 150, 235, .7) 2px, transparent 2px) 50% 0 / 60px 60px;
-  transform: rotateX(68deg); transform-origin: 50% 0;
+  transform: rotateX(68deg) translateY(-60px); transform-origin: 50% 0; will-change: transform;
 }
 .floor::after {
   content: ''; position: absolute; inset: 0;
@@ -149,15 +165,14 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .floor::before { animation: floor 5s linear infinite; }
-  @keyframes floor { to { background-position: calc(50% + 0px) 0, 50% 60px; } }
+  @keyframes floor { to { transform: rotateX(68deg) translateY(0); } }
 }
 
 /* === CABINET: every dimension is in em, 100em wide === */
 .cabinet {
-  --w: min(780px, 86vw, calc((100svh - 104px) / 1.31));
+  --w: min(780px, 86vw, calc((100svh - var(--role, 104px)) / 1.31));
   position: relative; z-index: 1; width: 100em; font-size: calc(var(--w) / 100);
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transform-style: preserve-3d; transition: transform .25s ease-out;
+  transition: transform .09s linear; will-change: transform;
 }
 .cabinet::after { /* contact shadow */
   content: ''; position: absolute; inset: auto -9em -3em; height: 6em; z-index: -2; border-radius: 50%;
@@ -204,7 +219,7 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 .cab-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
 .cab-screen::after { /* glass reflection */
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 2.2em;
-  background: linear-gradient(calc(118deg + var(--ry, 0deg) * 4), rgba(255, 255, 255, .1), rgba(255, 255, 255, .025) 26%, transparent 26.4%);
+  background: linear-gradient(118deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .025) 26%, transparent 26.4%);
   box-shadow: inset 0 0 3em rgba(0, 0, 0, .5);
 }
 
@@ -274,7 +289,7 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
   background: radial-gradient(circle at 50% 45%, #000 18%, #20130b 20%, #38220f 58%, #1c100a 60%);
   box-shadow: inset 0 .7em 0 #5a3c28, inset 0 -.8em 0 #000, 0 .9em 0 rgba(0, 0, 0, .35);
 }
-.stick-arm { position: absolute; left: 50%; bottom: 50%; width: 9em; margin-left: -4.5em; height: 15.5em; transform-origin: 50% 100%; transform: rotate(calc(var(--jx, 0) * 24deg)) scaleY(calc(1 - var(--jy, 0) * .16)); transition: transform .12s var(--snap); }
+.stick-arm { position: absolute; left: 50%; bottom: 50%; width: 9em; margin-left: -4.5em; height: 15.5em; transform-origin: 50% 100%; transform: rotate(calc(var(--jx, 0) * 24deg)) scaleY(calc(1 - var(--jy, 0) * .16)); transition: transform .07s linear; }
 .stick-shaft { position: absolute; left: 50%; bottom: 0; top: 5em; width: 2.4em; margin-left: -1.2em; border-radius: 0 0 1.2em 1.2em; background: linear-gradient(90deg, #2a2a2e, #d8d8de 40%, #77777f 60%, #1c1c20); }
 .stick-ball { position: absolute; top: 0; left: 0; width: 9em; height: 9em; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #fff 0 4%, #ff9478 14%, #e8463a 42%, #7d150c 88%); box-shadow: 0 1em 1em rgba(0, 0, 0, .35); }
 
@@ -331,27 +346,33 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 .btn--main:hover { background: #ffe48a; color: var(--ink); }
 .btn--main:active { box-shadow: 0 1px 0 #8a6a10; }
 
+/* Navigation cuts straight to a section, like a screen change; its stamp flashes to say where you landed. */
+@media (prefers-reduced-motion: no-preference) {
+  :target > .stamp { animation: land .36s steps(2, jump-none); }
+  @keyframes land { 0%, 60% { background: var(--phosphor); color: var(--screen); } 30%, 100% { background: rgba(13, 40, 24, .55); color: var(--phosphor); } }
+}
+
 /* === TRAINER CARD === */
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: stretch; perspective: 1400px; }
 .card {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .2s ease-out;
+  transition: transform .09s linear;
 }
 .card-main { flex: 1; display: flex; align-items: center; gap: 24px; padding: 28px 24px; background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(200, 184, 154, .16) 10px 20px); }
 .portrait { position: relative; flex: none; width: 184px; height: 184px; box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--path), 0 0 0 11px var(--ink); margin: 11px; }
 .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.portrait img + img { clip-path: inset(0 0 100%); transition: clip-path .45s steps(12); }
+.portrait img + img { clip-path: inset(0 0 100%); transition: clip-path .22s steps(8); }
 .portrait:hover img + img, .portrait[aria-pressed="true"] img + img { clip-path: inset(0); }
 .card-info { display: grid; gap: 18px; min-width: 0; }
-.card-info dt { font: 8px/1 var(--display); color: var(--muted); letter-spacing: 1px; margin-bottom: 5px; }
+.card-info dt { font: 9px/1 var(--display); color: var(--muted); letter-spacing: 1px; margin-bottom: 5px; }
 .card-info dd { font: 12px/1.45 var(--display); }
 .card-badges { display: flex; justify-content: space-between; gap: 4px; padding: 12px 20px; background: #d9cfb9; border-top: 3px solid var(--ink); }
 .card-badges img { width: 32px; height: 32px; }
 .foil {
-  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: var(--foil, 0); transition: opacity .3s;
+  position: absolute; inset: -50%; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0; transition: opacity .15s;
   background:
-    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .5), transparent 45%),
-    repeating-linear-gradient(115deg, #5a2a3a 0, #5a512a 6%, #2a5a3a 12%, #2a4a5a 18%, #4a2a5a 24%, #5a2a3a 30%) var(--mx, 50%) var(--my, 50%) / 250% 250%;
+    radial-gradient(circle, rgba(255, 255, 255, .5), transparent 34%),
+    repeating-linear-gradient(115deg, #5a2a3a 0, #5a512a 6%, #2a5a3a 12%, #2a4a5a 18%, #4a2a5a 24%, #5a2a3a 30%);
 }
 
 /* high scores */
@@ -364,7 +385,7 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 .scores li { display: grid; grid-template-columns: 124px 1fr; column-gap: 16px; padding: 10px 0; border-top: 2px dotted rgba(91, 175, 74, .5); }
 .scores b { grid-row: span 2; font: 14px/1.4 var(--display); padding-top: 3px; white-space: nowrap; text-shadow: 0 0 10px rgba(159, 232, 112, .6); }
 .scores span { font-size: 21px; line-height: 1.1; color: #d3f5bb; }
-.scores small { margin-top: 6px; font: 8px/1 var(--display); letter-spacing: 1px; color: #7fcf66; }
+.scores small { margin-top: 6px; font: 9px/1 var(--display); letter-spacing: 1px; color: #7fcf66; }
 
 /* === LORE === */
 .lore { padding: 40px 44px 44px; }
@@ -431,7 +452,7 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 .q-rewards ul { display: flex; flex-wrap: wrap; gap: 8px; }
 .q-rewards li { padding: 8px 10px 6px; font: 9px/1.2 var(--display); background: var(--ink); color: var(--cream); }
 @media (prefers-reduced-motion: no-preference) {
-  .quests details::details-content { height: 0; overflow: clip; transition: height .28s var(--snap), content-visibility .28s allow-discrete; }
+  .quests details::details-content { height: 0; overflow: clip; transition: height .15s var(--snap), content-visibility .15s allow-discrete; }
   .quests details[open]::details-content { height: auto; }
 }
 
@@ -467,6 +488,10 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 
 /* === SMALL SCREENS === */
 @media (max-width: 900px) {
+  :root { --role: 156px; }
+  .hud-role { display: none; }
+  .hero-role { display: block; position: relative; z-index: 1; font-size: 24px; text-align: center; }
+  .hero { gap: 20px; }
   .about-grid, .lore-chapters { grid-template-columns: 1fr; }
   .lore-chapters { gap: 30px; }
   .case { grid-template-columns: 1fr 1fr; }
@@ -475,6 +500,8 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
   section { padding: 64px 18px; }
   .hud { padding: 0; font-size: 8px; }
   .hud-name { display: none; }
+  .hero { gap: 26px; }
+  .hero-role { display: block; position: relative; z-index: 1; font-size: 22px; line-height: 1.15; text-align: center; color: var(--cream); }
   .hud-nav { flex: 1; margin: 0; }
   .hud-nav a { flex: 1; justify-content: center; gap: 5px; padding: 0; }
   .hud-nav a::before { width: 7px; height: 7px; }
@@ -519,7 +546,7 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 88px 24px; }
 @media print {
   @page { margin: 14mm; }
   body { font: 9.5pt/1.35 Helvetica, Arial, sans-serif; background: none; color: #000; }
-  #sky, .hud, .hero, .separator, .footer, #lore, .world, .intro, .card, .q-id, .q-state, .q-chev, .slot-gem, .slot--leadership, .skip, .crt-panel::after { display: none !important; }
+  #sky, .hud, .hero, .hero-role, .separator, .footer, #lore, .world, .intro, .card, .q-id, .q-state, .q-chev, .slot-gem, .slot--leadership, .skip, .crt-panel::after { display: none !important; }
   * { color: #000 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; }
   .print-head { display: grid; gap: 2pt; margin-bottom: 10pt; } .print-head strong { font-size: 20pt; font-weight: 700; }
   body { display: flex; flex-direction: column; } .print-head { order: -1; }

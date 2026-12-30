@@ -1,5 +1,5 @@
 // Overworld map for the quest log. Everything is drawn in code: 30 x 12 tiles, 16px each.
-import { loop, calm } from './gl.js';
+import { ticker } from './gl.js';
 
 const T = 16, COLS = 30, ROWS = 12;
 
@@ -29,8 +29,8 @@ function route(i) { // tiles from stop i-1 to stop i
   return [[a.x, a.y], ...(b.via || []), [b.x, b.y]];
 }
 
-export function map(root, canvas, label, onPick) {
-  const c = canvas.getContext('2d');
+export function map(canvas, label, calm, onPick) {
+  const c = canvas.getContext('2d', { alpha: false });
   const land = document.createElement('canvas');
   land.width = canvas.width;
   land.height = canvas.height;
@@ -136,13 +136,21 @@ export function map(root, canvas, label, onPick) {
     px(l, X + (w >> 1) + 1, Y - 5, 1, 1, '#ffe48a');
   }
 
+  // Each walker pose is painted once, then stamped.
+  const poses = {};
+  for (const face in HERO) for (const leg in LEGS) for (const flip of [false, true]) {
+    const p = poses[face + leg + flip] = Object.assign(document.createElement('canvas'), { width: 12, height: 15 });
+    const g = p.getContext('2d');
+    [...HERO[face], ...LEGS[leg]].forEach((row, j) => [...row].forEach((ch, i) => { if (INK[ch]) px(g, flip ? 11 - i : i, j, 1, 1, INK[ch]); }));
+  }
+
   // --- the walker -------------------------------------------------------
   const last = STOPS.length - 1;
   let at = last, pos = [STOPS[last].x, STOPS[last].y], plan = [], face = 'down', flip = false;
   const scroller = canvas.closest('.world-scroll');
   const follow = smooth => scroller.scrollTo({
     left: (STOPS[at].x + .5) / COLS * canvas.clientWidth - scroller.clientWidth / 2,
-    behavior: smooth && !calm.matches ? 'smooth' : 'auto',
+    behavior: smooth && !calm ? 'smooth' : 'auto',
   });
 
   function walkTo(stop, name) {
@@ -156,7 +164,7 @@ export function map(root, canvas, label, onPick) {
         plan.push(...r);
         i = next;
       }
-      if (calm.matches) { pos = [STOPS[stop].x, STOPS[stop].y]; plan = []; }
+      if (calm) { pos = [STOPS[stop].x, STOPS[stop].y]; plan = []; }
       at = stop;
     }
     follow(true);
@@ -165,7 +173,7 @@ export function map(root, canvas, label, onPick) {
 
   function step(dt) {
     if (!plan.length) { face = 'down'; return; }
-    let go = dt * (6 + plan.length * 1.6);
+    let go = dt * (9 + plan.length * 2.4);
     while (go > 0 && plan.length) {
       const [x, y] = plan[0], dx = x - pos[0], dy = y - pos[1], d = Math.abs(dx) + Math.abs(dy);
       if (d < .001) { plan.shift(); continue; }
@@ -184,16 +192,14 @@ export function map(root, canvas, label, onPick) {
       const x = w % COLS, y = w / COLS | 0, k = (x * 7 + y * 13 + (t * 1.5 | 0)) % 6;
       if (k < 2) px(c, x * T + 3 + k * 4, y * T + 5 + (x * y) % 6, 5, 1, '#9fd2e4');
     }
-    const s = STOPS[at], b = Math.round(Math.sin(t * 5) * 1.5); // marker over the selected town
+    const s = STOPS[at], b = Math.round(Math.sin(t * 3) * 1.5); // marker over the selected town
     const mx = s.x * T + 8, my = s.y * T - 30 - s.size * 5 + b;
     for (let i = 0; i < 6; i++) { px(c, mx - 7 + i, my + i, 14 - i * 2, 1, '#20130b'); if (i && i < 5) px(c, mx - 6 + i, my + i, 12 - i * 2, 1, '#F0C544'); }
     const moving = plan.length > 0;
-    const legs = moving ? (t * 9 % 2 < 1 ? LEGS.a : LEGS.b) : LEGS.idle;
+    const legs = moving ? (t * 9 % 2 < 1 ? 'a' : 'b') : 'idle';
     const X = Math.round(pos[0] * T) + 2, Y = Math.round(pos[1] * T) - 2;
     px(c, X + 1, Y + 14, 10, 2, 'rgba(40,40,20,.4)');
-    [...HERO[face], ...legs].forEach((row, j) => [...row].forEach((ch, i) => {
-      if (INK[ch]) px(c, X + (flip ? 11 - i : i), Y + j, 1, 1, INK[ch]);
-    }));
+    c.drawImage(poses[face + legs + flip], X, Y);
   }
 
   // --- clickable towns (the quest list is the accessible equivalent) -----
@@ -207,10 +213,14 @@ export function map(root, canvas, label, onPick) {
     b.onclick = () => onPick(i);
     canvas.after(b);
   });
-  root.hidden = false;
   follow(false);
   addEventListener('resize', () => follow(false));
   draw(0);
-  loop(canvas, 30, (t, dt) => { if (!calm.matches) { step(dt); draw(t); } });
+  // Full rate while walking, a slow idle otherwise, nothing at all off screen.
+  const run = ticker(() => plan.length ? 60 : 5, (t, dt) => { step(dt); draw(t); });
+  let seen = false;
+  const sync = () => run(seen && !document.hidden && !calm);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(canvas);
+  document.addEventListener('visibilitychange', sync);
   return walkTo;
 }

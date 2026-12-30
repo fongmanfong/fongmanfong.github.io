@@ -1,34 +1,64 @@
 // Everything here is enhancement. With JavaScript off, the page is still complete and readable.
-import { calm } from './gl.js';
-import { sky } from './sky.js';
 import { crt } from './crt.js';
-import { map } from './map.js';
 import { sfx, toggleSound } from './sound.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const hover = matchMedia('(hover: hover) and (pointer: fine)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tilts = !calm && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-sky($('#sky'));
+// Run fn at most once per frame, with the latest event.
+const perFrame = fn => {
+  let latest = null;
+  return e => {
+    if (!latest) requestAnimationFrame(() => { const v = latest; latest = null; fn(v); });
+    latest = e;
+  };
+};
+
+const worker = 'transferControlToOffscreen' in HTMLCanvasElement.prototype
+  ? new Worker(new URL('./render.worker.js', import.meta.url), { type: 'module' })
+  : null;
+
+// === GALAXY: painted once by the worker, then moved by CSS alone ===
+if (worker) {
+  const root = $('#sky'), layers = [0, 1, 2].map(() => document.createElement('canvas'));
+  const ctx = layers.map(c => c.getContext('bitmaprenderer'));
+  let w = 0, h = 0, timer = 0;
+  const paint = () => {
+    if (innerWidth === w && innerHeight < h * 1.2) return; // ignore phone toolbars sliding in and out
+    w = innerWidth;
+    h = innerHeight;
+    worker.postMessage(['sky', Math.ceil(w / 3), Math.ceil(h * 1.4 / 3)]);
+  };
+  worker.addEventListener('message', ({ data: [type, bitmaps] }) => {
+    if (type !== 'sky') return;
+    bitmaps.forEach((b, i) => ctx[i].transferFromImageBitmap(b));
+    if (!root.firstChild) root.append(...layers);
+  });
+  paint();
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(paint, 200); });
+}
 
 // === ARCADE CABINET ===
 const stick = $('#stick'), coin = $('#coin');
 const lean = (x, y = 0) => { stick?.style.setProperty('--jx', x); stick?.style.setProperty('--jy', y); };
-const game = crt($('#screen'), {
+const game = crt($('#screen'), worker, {
+  calm,
   scores: $$('.scores li').map(li => [li.querySelector('b').textContent, li.querySelector('small').textContent]),
   onStick: lean,
   say: msg => { $('#game-status').textContent = msg; },
 });
 
-if (game && coin) {
+if (coin) {
   coin.setAttribute('aria-label', 'Insert coin: play the arcade game');
   coin.addEventListener('click', e => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !game.available()) return;
     e.preventDefault();
     if (game.playing() || coin.classList.contains('is-paid')) return;
     coin.classList.add('is-paid');
     sfx('coin');
-    setTimeout(() => { coin.classList.remove('is-paid'); game.start(); }, calm.matches ? 0 : 480);
+    setTimeout(() => { coin.classList.remove('is-paid'); game.start(); }, calm ? 0 : 280);
   });
 
   let grip = null;
@@ -42,13 +72,13 @@ if (game && coin) {
   });
   for (const type of ['pointerup', 'pointercancel']) stick.addEventListener(type, () => { grip = null; lean(0); game.setAxis(0); });
 
-  $('#top').addEventListener('pointermove', e => {
-    if (!hover.matches || calm.matches || game.playing() || grip !== null) return;
+  const cabinet = $('#cabinet');
+  if (tilts) $('#top').addEventListener('pointermove', perFrame(e => {
+    if (game.playing() || grip !== null) return;
     const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1;
-    lean(x.toFixed(3), (-y).toFixed(3));
-    $('#cabinet').style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`);
-    $('#cabinet').style.setProperty('--rx', `${(-y * 3).toFixed(2)}deg`);
-  });
+    lean(x.toFixed(2), (-y).toFixed(2));
+    cabinet.style.transform = `rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
+  }));
 }
 
 // === HUD ===
@@ -86,25 +116,37 @@ if (card) {
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     sfx('open');
   });
-  card.addEventListener('pointermove', e => {
-    if (!hover.matches || calm.matches) return;
-    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    for (const [k, v] of Object.entries({ '--mx': `${x * 100}%`, '--my': `${y * 100}%`, '--ry': `${(x - .5) * 12}deg`, '--rx': `${(.5 - y) * 10}deg`, '--foil': .55 })) card.style.setProperty(k, v);
-  });
-  card.addEventListener('pointerleave', () => ['--rx', '--ry', '--foil'].forEach(k => card.style.removeProperty(k)));
+  if (tilts) {
+    const foil = card.querySelector('.foil');
+    card.addEventListener('pointermove', perFrame(e => {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      card.style.transform = `rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg)`;
+      foil.style.transform = `translate(${(x * 45).toFixed(1)}%, ${(y * 45).toFixed(1)}%)`;
+      foil.style.opacity = .5;
+    }));
+    card.addEventListener('pointerleave', () => requestAnimationFrame(() => { card.style.transform = foil.style.opacity = ''; }));
+  }
 }
 
 // === QUEST LOG ===
 const quests = $$('#quests details');
 let printing = false;
 if (quests.length) {
-  const walkTo = map($('#world'), $('#map'), $('#world-name'), stop => {
-    const d = quests.find(q => +q.dataset.stop === stop);
-    if (d.open) walkTo(stop, d.dataset.city);
-    d.open = true;
-  });
-  const open = quests.find(d => d.open);
-  if (open) walkTo(+open.dataset.stop, open.dataset.city);
+  let walkTo = () => {};
+  $('#world').hidden = false;
+  // The map loads just before it scrolls into view, so it costs nothing at startup.
+  new IntersectionObserver(async ([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    const { map } = await import('./map.js');
+    walkTo = map($('#map'), $('#world-name'), calm, stop => {
+      const d = quests.find(q => +q.dataset.stop === stop);
+      if (d.open) walkTo(stop, d.dataset.city);
+      d.open = true;
+    });
+    const open = quests.find(d => d.open);
+    if (open) walkTo(+open.dataset.stop, open.dataset.city);
+  }, { rootMargin: '1200px' }).observe($('#world'));
   quests.forEach(d => d.addEventListener('toggle', () => {
     if (!d.open || printing) return;
     walkTo(+d.dataset.stop, d.dataset.city);
